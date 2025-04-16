@@ -1,3 +1,0 @@
-/home/ChedRed/Coding/C++/Pong/build/CMakeFiles/Pong.dir
-/home/ChedRed/Coding/C++/Pong/build/CMakeFiles/edit_cache.dir
-/home/ChedRed/Coding/C++/Pong/build/CMakeFiles/rebuild_cache.dir
