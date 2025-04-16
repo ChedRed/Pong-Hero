@@ -1,0 +1,1 @@
+/usr/bin/c++  -Wno-narrowing -Wl,--dependency-file=CMakeFiles/Pong.dir/link.d CMakeFiles/Pong.dir/src/main.cpp.o CMakeFiles/Pong.dir/src/ball.cpp.o CMakeFiles/Pong.dir/src/CoSS.cpp.o -o Pong/Pong  -Wl,-rpath,"\$ORIGIN/Resources" /usr/local/lib/libSDL3_ttf.so.0.1.2 /usr/local/lib/libSDL3.so.0.3.0

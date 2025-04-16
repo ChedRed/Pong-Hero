@@ -1,0 +1,5 @@
+CompileFlags:
+    Add:
+        - -I/usr/local/include
+        - -ferror-limit=100
+        - -std=c++2b
