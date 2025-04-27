@@ -7,59 +7,59 @@ Ball::Ball(Vector2 position, Vector2 velocity, SDL_FRect rect, float maxBallSpee
     Rect = rect;
 }
 
-bool Ball::Update(float DeltaTime, int RenderScale, SDL_FRect WindowRect, SDL_FRect Left, SDL_FRect Right, Vector2 LeftPos, Vector2 RightPos, SimpleText * Score, iVector2 * Scores){
+bool Ball::Update(UpdateData Data){
     if (Dead || (!Dead && Fade == 0)){
-        Position += Velocity * DeltaTime;
+        Position += Velocity * Data.DeltaTime;
     }
 
-    if (Position.y < WindowRect.y) {
+    if (Position.y < Data.WindowRect.y) {
         Velocity.y = fabs(Velocity.y);
-        Position.y += 2*(WindowRect.y-Position.y);
+        Position.y += 2*(Data.WindowRect.y-Position.y);
     }
-    else if (Position.y + Rect.h > WindowRect.y + WindowRect.h) {
+    else if (Position.y + Rect.h > Data.WindowRect.y + Data.WindowRect.h) {
         Velocity.y = -fabs(Velocity.y);
-        Position.y = WindowRect.y + WindowRect.h - Rect.h;
+        Position.y = Data.WindowRect.y + Data.WindowRect.h - Rect.h;
     }
 
-    if (Left.y + Left.h > Position.y && Left.y < Position.y + Rect.h){
-        if (Position.x < Left.x + Left.w && !Dead){
+    if (Data.Left.y + Data.Left.h > Position.y && Data.Left.y < Position.y + Rect.h){
+        if (Position.x < Data.Left.x + Data.Left.w && !Dead){
             Velocity.x = fabs(Velocity.x);
             Velocity *= 1.05;
-            Velocity.y += (LeftPos.y*RenderScale)/3;
-            Position.x = Left.x + Left.w + (Left.x + Left.w - Position.x);
+            Velocity.y += (Data.LeftPos.y*Data.RenderScale)/3;
+            Position.x = Data.Left.x + Data.Left.w + (Data.Left.x + Data.Left.w - Position.x);
         }
     }
     else{
-        if (Position.x < Left.x + Left.w && !Dead){
-            Scores->y++;
+        if (Position.x < Data.Left.x + Data.Left.w && !Dead){
+            Data.Scores->y++;
             Dead = true;
-            Score->Text = std::to_string(Scores->x) + ":" + std::to_string(Scores->y);
-            if ((int)std::to_string(Scores->x).length() - (int)std::to_string(Scores->y).length() < 0){
-                Score->Text = (std::string(" ", std::to_string(Scores->x).length() - std::to_string(Scores->y).length())) + Score->Text;
+            Data.Score->Text = std::to_string(Data.Scores->x) + ":" + std::to_string(Data.Scores->y);
+            if ((int)std::to_string(Data.Scores->x).length() - (int)std::to_string(Data.Scores->y).length() < 0){
+                Data.Score->Text = (std::string(" ", std::to_string(Data.Scores->x).length() - std::to_string(Data.Scores->y).length())) + Data.Score->Text;
             }
             else{
-                Score->Text += (std::string(" ", abs((int)std::to_string(Scores->x).length() - (int)std::to_string(Scores->y).length())));
+                Data.Score->Text += (std::string(" ", abs((int)std::to_string(Data.Scores->x).length() - (int)std::to_string(Data.Scores->y).length())));
             }
         }
     }
-    if (Right.y + Right.h > Position.y && Right.y < Position.y + Rect.h){
-        if (Position.x > WindowRect.w - (WindowRect.w - Right.x + Right.w) && !Dead){
+    if (Data.Right.y + Data.Right.h > Position.y && Data.Right.y < Position.y + Rect.h){
+        if (Position.x > Data.WindowRect.w - (Data.WindowRect.w - Data.Right.x + Data.Right.w) && !Dead){
             Velocity.x = -fabs(Velocity.x);
             Velocity *= 1.05;
-            Velocity.y += (RightPos.y*RenderScale)/3;
-            Position.x = Right.x - Rect.w - ((Position.x + Rect.w) - Right.x);
+            Velocity.y += (Data.RightPos.y*Data.RenderScale)/3;
+            Position.x = Data.Right.x - Rect.w - ((Position.x + Rect.w) - Data.Right.x);
         }
     }
     else{
-        if (Position.x > WindowRect.w - (WindowRect.w - Right.x + Right.w) && !Dead){
-            Scores->x++;
+        if (Position.x > Data.WindowRect.w - (Data.WindowRect.w - Data.Right.x + Data.Right.w) && !Dead){
+            Data.Scores->x++;
             Dead = true;
-            Score->Text = std::to_string(Scores->x) + ":" + std::to_string(Scores->y);
-            if ((int)std::to_string(Scores->x).length() - (int)std::to_string(Scores->y).length() < 0){
-                Score->Text = (std::string(" ", std::to_string(Scores->x).length() - std::to_string(Scores->y).length())) + Score->Text;
+            Data.Score->Text = std::to_string(Data.Scores->x) + ":" + std::to_string(Data.Scores->y);
+            if ((int)std::to_string(Data.Scores->x).length() - (int)std::to_string(Data.Scores->y).length() < 0){
+                Data.Score->Text = (std::string(" ", std::to_string(Data.Scores->x).length() - std::to_string(Data.Scores->y).length())) + Data.Score->Text;
             }
             else{
-                Score->Text += (std::string(" ", abs((int)std::to_string(Scores->x).length() - (int)std::to_string(Scores->y).length())));
+                Data.Score->Text += (std::string(" ", abs((int)std::to_string(Data.Scores->x).length() - (int)std::to_string(Data.Scores->y).length())));
             }
         }
     }
@@ -70,10 +70,10 @@ bool Ball::Update(float DeltaTime, int RenderScale, SDL_FRect WindowRect, SDL_FR
     Rect.y = Position.y;
 
     if (Dead){
-        Fade = fmin(3, fmax(0, Fade+(DeltaTime*Velocity.Magnitude()/100)));
+        Fade = fmin(3, fmax(0, Fade+(Data.DeltaTime*Velocity.Magnitude()/100)));
     }
     else {
-        Fade = fmin(3, fmax(0, Fade-DeltaTime));
+        Fade = fmin(3, fmax(0, Fade-Data.DeltaTime));
     }
     return true;
 }

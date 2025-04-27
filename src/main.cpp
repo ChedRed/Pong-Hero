@@ -1,3 +1,4 @@
+#include "Vector2.h"
 #include <iostream>
 #ifdef _WIN32
 #include <windows.h>
@@ -51,16 +52,18 @@ float DeltaTime = 0;
 float LasTime = SDL_GetPerformanceCounter();
 
 
-void UpdateBalls(std::vector<Ball> * Balls, float DialTime, int RenderScale, SDL_FRect WindowRect, SDL_FRect Left, SDL_FRect Right, Vector2 LeftPos, Vector2 RightPos, SimpleText * Score, iVector2 * Scores){
+void UpdateBalls(std::vector<Ball> * Balls, float * Timer, UpdateData Data){
     int Erased = 0;
     iVector2 Side;
+    Vector2 HalfWindow = {WindowRect.x+(WindowRect.w/2), WindowRect.y+(WindowRect.h/2)};
+
     for (int i = 0; i < (*Balls).size(); i++){
         if ((*Balls)[i-Erased].Dead && (*Balls)[i-Erased].Fade == 3){
             (*Balls).erase((*Balls).begin() + i - Erased);
             Erased++;
         }
         else {
-            (*Balls)[i-Erased].Update(DialTime, RenderScale, WindowRect, Left, Right, LeftPos, RightPos, Score, Scores);
+            (*Balls)[i-Erased].Update(Data);
             if ((*Balls)[i-Erased].Position.x < (WindowRect.x+(WindowRect.w/2))){
                 Side.x++;
             }
@@ -69,12 +72,18 @@ void UpdateBalls(std::vector<Ball> * Balls, float DialTime, int RenderScale, SDL
             }
         }
     }
-    if (FunnyTimer > 5){ // (*Balls).size() == 0 &&
-        FunnyTimer = 0;
-        Balls->push_back(Ball(Vector2(WindowRect.x+(WindowRect.w/2)-((float)4*RenderScale), WindowRect.y+(WindowRect.h/2)-((float)4*RenderScale)), Vector2(((256*(Side.x<Side.y))-128)*RenderScale, 128*RenderScale), {0, 0, (float)8*RenderScale, (float)8*RenderScale}, MaxBallSpeed));
-        if ((*Balls).size() > 10000){
+    if (*Timer > 5){ // (*Balls).size() == 0 &&
+        *Timer = 0;
+
+        if ((*Balls).size() >= 10000){
             Balls->pop_back();
         }
+
+        float FourScale = 4*RenderScale;
+        Vector2 NewPos = {HalfWindow.x-(FourScale), HalfWindow.y-FourScale};
+        Vector2 NewVel = {((64*(Side.x<Side.y))-32)*FourScale, 32*FourScale};
+        SDL_FRect NewRect = {0, 0, 2*FourScale, 2*FourScale};
+        Balls->push_back(Ball(NewPos, NewVel, NewRect, MaxBallSpeed));
     }
 }
 
@@ -231,25 +240,8 @@ int main(int argc, char* argv[]){
         Right.y = RightPos.x;
 
 
-        // Update balls
-        //     if (Balls.size() == 0 && FunnyTimer > 1){
-        //         FunnyTimer = 1;
-        //         Balls.push_back(Ball(Vector2(WindowRect.x+(WindowRect.w/2)-((float)4*RenderScale), WindowRect.y+(WindowRect.h/2)-((float)4*RenderScale)), Vector2(128*RenderScale, 128*RenderScale), {0, 0, (float)8*RenderScale, (float)8*RenderScale}, MaxBallSpeed));
-        //         if (Balls.size() > 10000){
-        //             Balls.pop_back();
-        //         }
-        //     }
-        //     int Erased = 0;
-        //     for (int i = 0; i < Balls.size(); i++){
-        //         if (Balls[i-Erased].Dead && Balls[i-Erased].Fade == 3){
-        //             Balls.erase(Balls.begin() + i - Erased);
-        //             Erased++;
-        //         }
-        //         else {
-        //             Balls[i-Erased].Update(DialTime, RenderScale, WindowRect, Left, Right, LeftPos, RightPos, &Score, &Scores);
-        //         }
-        //     }
-        UpdateBalls(&Balls, DialTime, RenderScale, WindowRect, Left, Right, LeftPos, RightPos, &Score, &Scores);
+        UpdateData Data = UpdateData{DialTime, RenderScale, WindowRect, Left, Right, LeftPos, RightPos, &Score, &Scores};
+        UpdateBalls(&Balls, &FunnyTimer, Data);
         FunnyTimer += DialTime;
 
 
