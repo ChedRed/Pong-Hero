@@ -12,8 +12,8 @@
 //
 //  -  Copyright (c) 2025 Ryan Chou
 //
+
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_gpu.h>
 #include <cstdlib>
 #include <any>
 
@@ -70,7 +70,7 @@ typedef struct{
 *
 * \param Info the info used for CoSS_UploadGPU.
 */
-SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device, CoSS_UploadGPUInfo * Info);
+SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device, CoSS_UploadGPUInfo * Info, SDL_GPUBuffer * Buffer = nullptr);
 
 /** Creates a shader for the GPU.
 *
@@ -81,3 +81,7 @@ SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device,
 * \param Info the info used for CoSS_CreateShader.
 */
 SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, SDL_GPUShaderStage ShaderStage);
+
+void CoSS_TransformPointsToShader(CoSS_Point Points[], int ArraySize, SDL_FRect Viewport);
+
+void CoSS_TransformVerticesToShader(CoSS_Vertex Vertices[], int ArraySize, SDL_FRect Viewport);

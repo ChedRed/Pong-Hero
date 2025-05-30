@@ -8,7 +8,8 @@
 class SimpleText{
 public:
 
-SimpleText(std::string text, Vector2 position, float height, SDL_Color color);
+SimpleText();
+void Init(std::string text, Vector2 position, float height, SDL_Color color);
 bool Render(SDL_Renderer * Render);
 Vector2 Position;
 std::string Text;
@@ -20,7 +21,10 @@ std::vector<int> Characters = {31599, 11415, 29671, 29391, 23497, 31183, 31215, 
 };
 
 
-inline SimpleText::SimpleText(std::string text, Vector2 position, float height, SDL_Color color){
+inline SimpleText::SimpleText(){ }
+
+
+inline void SimpleText::Init(std::string text, Vector2 position, float height, SDL_Color color){
     Position = position;
     Height = height;
     Color = color;
