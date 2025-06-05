@@ -14,6 +14,7 @@
 //
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_gpu.h>
 #include <cstdlib>
 #include <any>
 
@@ -32,13 +33,27 @@ typedef struct{
 
 /** A struct with a 2D position.
 *
-* \param x the X position.
-*
-* \param y the Y position.
+* \param Position two floats defining the X and Y position.
 */
 typedef struct{
     float position[2];
 } CoSS_Point;
+
+/** A struct with an RGBA color.
+*
+* \param Position four floats defining the RGBA components of a color.
+*/
+typedef struct{
+    float color[4];
+} CoSS_Color;
+
+/** A struct with a 4D position.
+*
+* \param Position four floats defining the X and Y position, as well as width and height.
+*/
+typedef struct alignas(16){
+    float position[4];
+} CoSS_Viewport;
 
 /** A struct with info for CoSS_UploadGPU.
 *
@@ -72,6 +87,15 @@ typedef struct{
 */
 SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device, CoSS_UploadGPUInfo * Info, SDL_GPUBuffer * Buffer = nullptr);
 
+/* */
+inline struct {
+    CoSS_UploadGPUInfo VertexCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=true};
+    CoSS_UploadGPUInfo VertexNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=false};
+    CoSS_UploadGPUInfo UniformCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=true};
+    CoSS_UploadGPUInfo UniformNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=false};
+} CoSS_UploadGPUInfoGeneric;
+
+
 /** Creates a shader for the GPU.
 *
 * \param Path the path to the shader file.
@@ -81,7 +105,3 @@ SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device,
 * \param Info the info used for CoSS_CreateShader.
 */
 SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, SDL_GPUShaderStage ShaderStage);
-
-void CoSS_TransformPointsToShader(CoSS_Point Points[], int ArraySize, SDL_FRect Viewport);
-
-void CoSS_TransformVerticesToShader(CoSS_Vertex Vertices[], int ArraySize, SDL_FRect Viewport);

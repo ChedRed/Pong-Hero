@@ -80,11 +80,5 @@ bool Ball::Update(UpdateData Data){
 
 bool Ball::UpdateWindow(Vector2 Translation){
     Position -= Translation;
-
     return true;
-}
-
-bool Ball::Render(SDL_Renderer * Render){
-    SDL_SetRenderDrawColorFloat(Render, 1, 1, 1, fmax(0, fmin(1, 1-Fade)));
-    return SDL_RenderFillRect(Render, &Rect);
 }

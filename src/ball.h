@@ -21,7 +21,6 @@ class Ball{
 public:
 Ball(Vector2 position, Vector2 velocity, SDL_FRect rect, float maxBallSpeed);
 bool UpdateWindow(Vector2 Translation);
-bool Render(SDL_Renderer * Render);
 bool Update(UpdateData Data);
 float MaxBallSpeed;
 Vector2 Position;

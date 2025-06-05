@@ -1,4 +1,5 @@
 #include "Vector2.h"
+#include <SDL3/SDL_gpu.h>
 #include <SDL3/SDL_video.h>
 #include <iostream>
 #ifdef _WIN32
@@ -41,7 +42,7 @@ float LasTime = SDL_GetPerformanceCounter();
 
 int main(int argc, char* argv[]){
     SDL_Init(SDL_INIT_VIDEO);
-    Window = SDL_CreateWindow("Pong", ViewportSize.x, ViewportSize.y, SDL_WINDOW_VULKAN);
+    Window = SDL_CreateWindow("Pong", ViewportSize.x, ViewportSize.y, SDL_WINDOW_RESIZABLE);
     Device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, NULL);
     SDL_ClaimWindowForGPUDevice(Device, Window);
     SDL_SetWindowMinimumSize(Window, WindowRect.w, WindowRect.h+(46*RenderScale));
@@ -49,10 +50,7 @@ int main(int argc, char* argv[]){
     std::cout << "Successfully initialized SDL3 with " << SDL_GetGPUDeviceDriver(Device) << " backend" << std::endl;
 
 
-    std::cout << WindowRect.w << ", " << WindowRect.h << "; " << ViewportSize.x << ", " << ViewportSize.y << std::endl;
-
-
-    Init(Device, RenderScale, WindowRect, ScreenRect, ViewportSize);
+    Init(Device, RenderScale, WindowRect, ScreenRect);
 
 
     // Create shaders from filepaths
@@ -64,13 +62,13 @@ int main(int argc, char* argv[]){
 
 
     // Create render pipeline
-    SDL_GPUVertexAttribute Attributes[3];
+    SDL_GPUVertexAttribute Attributes[4];
     Attributes[0] = {.location=0, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Vertex, position)};
     Attributes[1] = {.location=1, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, .offset=offsetof(CoSS_Vertex, color)};
     Attributes[2] = {.location=2, .buffer_slot=1, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Point, position)};
-    // SDL_GPUColorTargetDescription SwapchainColorTargetDescription[1] = {{.format=SDL_GetGPUSwapchainTextureFormat(Device, Window)}}; // No transparency; transparent windows are unsupported
+    Attributes[3] = {.location=3, .buffer_slot=2, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, .offset=offsetof(CoSS_Color, color)};
 
-    SDL_GPUColorTargetDescription ColorTargetDescription[] = {{
+    SDL_GPUColorTargetDescription ColorTargetDescription[1] = {{
         .format = SDL_GetGPUSwapchainTextureFormat(Device, Window),
         .blend_state = {
             .src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA,
@@ -83,9 +81,13 @@ int main(int argc, char* argv[]){
         }}
     };
     SDL_GPUGraphicsPipelineTargetInfo PipelineTargetInfo = {.color_target_descriptions=ColorTargetDescription, .num_color_targets=1};
-    SDL_GPUVertexBufferDescription PipelineVerticesBufferDescription[2] = {{.slot=0, .pitch=sizeof(CoSS_Vertex), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0}, {.slot=1, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE, .instance_step_rate=1}};
+    SDL_GPUVertexBufferDescription PipelineVerticesBufferDescription[3];
+    PipelineVerticesBufferDescription[0] = {.slot=0, .pitch=sizeof(CoSS_Vertex), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
+    PipelineVerticesBufferDescription[1] = {.slot=1, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE, .instance_step_rate=1};
+    PipelineVerticesBufferDescription[2] = {.slot=2, .pitch=sizeof(CoSS_Color), .input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE, .instance_step_rate=1};
+
     SDL_GPUVertexInputState PipelineVerticesInputState = {.vertex_buffer_descriptions=PipelineVerticesBufferDescription, .num_vertex_buffers=SDL_arraysize(PipelineVerticesBufferDescription), .vertex_attributes=Attributes, .num_vertex_attributes=SDL_arraysize(Attributes)};
-    SDL_GPUGraphicsPipelineCreateInfo PipelineInfo = {.vertex_shader=VertShader, .fragment_shader=FragShader, .vertex_input_state=PipelineVerticesInputState, .primitive_type=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .target_info=PipelineTargetInfo}; //.rasterizer_state={.fill_mode=SDL_GPU_FILLMODE_FILL, .cull_mode=SDL_GPU_CULLMODE_BACK, .front_face=SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE} .depth_stencil_state={.enable_depth_test = false, .enable_depth_write = false}
+    SDL_GPUGraphicsPipelineCreateInfo PipelineInfo = {.vertex_shader=VertShader, .fragment_shader=FragShader, .vertex_input_state=PipelineVerticesInputState, .primitive_type=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .target_info=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * Pipeline = SDL_CreateGPUGraphicsPipeline(Device, &PipelineInfo);
     SDL_ReleaseGPUShader(Device, VertShader);
     SDL_ReleaseGPUShader(Device, FragShader);
@@ -107,20 +109,8 @@ int main(int argc, char* argv[]){
                 case SDL_EVENT_WINDOW_RESIZED:
                     SDL_GetWindowSize(Window, &TempWindowSize.x, &TempWindowSize.y);
                     ViewportSize = TempWindowSize;
-                    ScreenRect = {0, 0, ViewportSize.x, ViewportSize.y};
-                    WindowRect.x = (ViewportSize.x/2)-(WindowRect.w/2);
-                    WindowRect.y = (15*RenderScale)+(ViewportSize.y/2)-(WindowRect.h/2);
-                    Left.x = WindowRect.x+(8*RenderScale);
-                    Right.x = WindowRect.x+WindowRect.w-(16*RenderScale);
-                    LeftPos.x -= (TempViewportSize.y - ViewportSize.y)/2;
-                    RightPos.x -= (TempViewportSize.y - ViewportSize.y)/2;
-                    for (int i = 0; i < Balls.size(); i++){
-                        Balls[i].UpdateWindow((TempViewportSize - ViewportSize)/2);
-                    }
+                    Resize(Device, TempViewportSize, ViewportSize, RenderScale, &ScreenRect, &WindowRect);
                     TempViewportSize = ViewportSize;
-                    Score.Position = Vector2(ViewportSize.x/2, WindowRect.y-(23*RenderScale));
-                    Menu.Position = Vector2(ViewportSize/2);
-                    EvenText.Position = Vector2(ViewportSize.x/2, WindowRect.y-(23*RenderScale));
                     break;
 
                 case SDL_EVENT_KEY_DOWN:
@@ -140,7 +130,7 @@ int main(int argc, char* argv[]){
             Dialation = 1-PauseTimer;
         }
 
-        Tick(DialTime, RenderScale, Keystates, WindowRect);
+        Update(Device, DialTime, RenderScale, Keystates, WindowRect, ScreenRect);
 
         // Setup for rendering
         SwapX = ViewportSize.x;
@@ -152,38 +142,7 @@ int main(int argc, char* argv[]){
         SDL_GPURenderPass * RenderPass = SDL_BeginGPURenderPass(Command, &Target, 1, NULL);
         SDL_BindGPUGraphicsPipeline(RenderPass, Pipeline);
 
-        SDL_GPUViewport Viewport = {0, ScreenRect.h, ScreenRect.w, -ScreenRect.h};
-        SDL_SetGPUViewport(RenderPass, &Viewport);
-
-
-        Render(Device, RenderPass, ScreenRect);
-
-
-        // Draw paddles and balls
-        // for (int i = 0; i < Balls.size(); i++){
-        //     Balls[i].Render(Render);
-        // }
-        // SDL_SetRenderDrawColorFloat(Render, 1, 1, 1, 1);
-        // SDL_RenderFillRect(Render, &Left);
-        // SDL_RenderFillRect(Render, &Right);
-
-        // // Draw floor and ceiling
-        // SDL_FRect Border;
-        // Border = {WindowRect.x, WindowRect.y, WindowRect.w, float(-8*RenderScale)};
-        // SDL_RenderFillRect(Render, &Border);
-        // Border = {WindowRect.x, WindowRect.y+WindowRect.h, WindowRect.w, float(8*RenderScale)};
-        // SDL_RenderFillRect(Render, &Border);
-
-        // // Draw text
-        // Score.Render(Render);
-        // EvenText.Color.a = EvenTimer*255;
-        // EvenText.Render(Render);
-
-        // // Draw pause screen
-        // SDL_SetRenderDrawColorFloat(Render, 0, 0, 0, (float)PauseTimer/2);
-        // SDL_RenderFillRect(Render, &ScreenRect);
-        // Menu.Color.a = PauseTimer*255;
-        // Menu.Render(Render);
+        Render(Device, Command, RenderPass, ScreenRect);
 
 
         // Push to screen
