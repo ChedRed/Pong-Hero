@@ -15,6 +15,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_gpu.h>
+#include <SDL3/SDL_stdinc.h>
 #include <cstdlib>
 #include <any>
 
@@ -73,6 +74,7 @@ typedef struct{
 * \param ShaderStage an enum defined by SDL_GPU_SHADERSTAGE.
 */
 typedef struct{
+    Uint32 UniformCount;
     SDL_GPUShaderFormat ShaderFormat;
     SDL_GPUShaderStage ShaderStage;
 } CoSS_CreateShaderInfo;
@@ -104,4 +106,4 @@ inline struct {
 *
 * \param Info the info used for CoSS_CreateShader.
 */
-SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, SDL_GPUShaderStage ShaderStage);
+SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo CoSShaderInfo);

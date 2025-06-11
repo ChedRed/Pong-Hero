@@ -31,10 +31,10 @@ SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device,
 }
 
 
-SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, SDL_GPUShaderStage ShaderStage){
+SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo CoSShaderInfo){
     size_t ShaderSize;
     void * ShaderData = SDL_LoadFile(Path, &ShaderSize);
-    SDL_GPUShaderCreateInfo ShaderInfo = {.code_size=ShaderSize, .code=(const Uint8 *)ShaderData, .entrypoint="main", .format=SDL_GPU_SHADERFORMAT_SPIRV, .stage=ShaderStage};
+    SDL_GPUShaderCreateInfo ShaderInfo = {.code_size=ShaderSize, .code=(const Uint8 *)ShaderData, .entrypoint="main", .format=CoSShaderInfo.ShaderFormat, .stage=CoSShaderInfo.ShaderStage, .num_uniform_buffers=CoSShaderInfo.UniformCount};
     SDL_GPUShader * Shader = SDL_CreateGPUShader(Device, &ShaderInfo);
     SDL_free(ShaderData);
     return Shader;

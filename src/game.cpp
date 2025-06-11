@@ -1,8 +1,6 @@
 #include "ball.h"
 #include "CoSS.h"
 #include "MoreMaths.h"
-#include <SDL3/SDL_error.h>
-#include <SDL3/SDL_gpu.h>
 #include <iostream>
 
 
@@ -22,7 +20,7 @@ SimpleText EvenText;
 
 
 SDL_GPUBuffer * ViewportBuffer;
-float Viewport[4];
+float Viewport[4] = {0, 0, 0, 0};
 
 
 SDL_GPUBuffer * PaddleVerticesBuffer;
@@ -111,7 +109,6 @@ void Resize(SDL_GPUDevice * Device, Vector2 LastSize, Vector2 NewSize, int Rende
 
 void Update(SDL_GPUDevice * Device, float DialTime, int RenderScale, const bool * Keystates, SDL_FRect WindowRect, SDL_FRect ScreenRect){
     UpdateData Data = {DialTime, RenderScale, WindowRect, Left, Right, LeftPos, RightPos, &Score, &Scores};
-    std::cout << ScreenRect.w << ", " << ScreenRect.h << std::endl;
 
     int Erased = 0;
     iVector2 Side;
@@ -200,7 +197,6 @@ void Update(SDL_GPUDevice * Device, float DialTime, int RenderScale, const bool 
 
 void Render(SDL_GPUDevice * Device, SDL_GPUCommandBuffer * Command, SDL_GPURenderPass * RenderPass, SDL_FRect ScreenRect){
     // Upload uniform data
-    std::cout << Viewport[0] << ", " << Viewport[1] << ", " << Viewport[2] << ", " << Viewport[3] << std::endl;
     SDL_PushGPUVertexUniformData(Command, 0, &Viewport, sizeof(Viewport));
 
 

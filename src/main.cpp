@@ -1,6 +1,4 @@
 #include "Vector2.h"
-#include <SDL3/SDL_gpu.h>
-#include <SDL3/SDL_video.h>
 #include <iostream>
 #ifdef _WIN32
 #include <windows.h>
@@ -54,10 +52,10 @@ int main(int argc, char* argv[]){
 
 
     // Create shaders from filepaths
-    CoSS_CreateShaderInfo VertShaderInfo = {.ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragShaderInfo = {.ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
-    SDL_GPUShader * VertShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/main.vert.spv").c_str(), Device, SDL_GPU_SHADERSTAGE_VERTEX);
-    SDL_GPUShader * FragShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/main.frag.spv").c_str(), Device, SDL_GPU_SHADERSTAGE_FRAGMENT);
+    CoSS_CreateShaderInfo VertShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/main.vert.spv").c_str(), Device, VertShaderInfo);
+    SDL_GPUShader * FragShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/main.frag.spv").c_str(), Device, FragShaderInfo);
     std::cout << "Successfully created shaders" << std::endl;
 
 
@@ -91,7 +89,7 @@ int main(int argc, char* argv[]){
     SDL_GPUGraphicsPipeline * Pipeline = SDL_CreateGPUGraphicsPipeline(Device, &PipelineInfo);
     SDL_ReleaseGPUShader(Device, VertShader);
     SDL_ReleaseGPUShader(Device, FragShader);
-    std::cout << SDL_GetError() << "Successfully created graphics pipeline" << std::endl;
+    std::cout << "Successfully created graphics pipeline" << std::endl;
 
 
     while (Run){
@@ -141,6 +139,7 @@ int main(int argc, char* argv[]){
         SDL_GPUColorTargetInfo Target = {.texture=Swapchain, .clear_color={0.0f, 0.0f, 0.0f, 1.0f}, .load_op=SDL_GPU_LOADOP_CLEAR, .store_op=SDL_GPU_STOREOP_STORE, .cycle=true};
         SDL_GPURenderPass * RenderPass = SDL_BeginGPURenderPass(Command, &Target, 1, NULL);
         SDL_BindGPUGraphicsPipeline(RenderPass, Pipeline);
+
 
         Render(Device, Command, RenderPass, ScreenRect);
 
