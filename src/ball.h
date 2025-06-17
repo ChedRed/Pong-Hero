@@ -6,7 +6,6 @@
 
 struct UpdateData{
     float DeltaTime;
-    int RenderScale;
     SDL_FRect WindowRect;
     SDL_FRect Left;
     SDL_FRect Right;

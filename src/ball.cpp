@@ -1,4 +1,6 @@
 #include "ball.h"
+#include <cmath>
+#include <iostream>
 
 Ball::Ball(Vector2 position, Vector2 velocity, SDL_FRect rect, float maxBallSpeed){
     MaxBallSpeed = maxBallSpeed;
@@ -12,20 +14,20 @@ bool Ball::Update(UpdateData Data){
         Position += Velocity * Data.DeltaTime;
     }
 
-    if (Position.y < Data.WindowRect.y) {
+    if (Position.y < Data.WindowRect.y + 8) {
         Velocity.y = fabs(Velocity.y);
-        Position.y += 2*(Data.WindowRect.y-Position.y);
+        Position.y += 2*(Data.WindowRect.y - Position.y + 8);
     }
-    else if (Position.y + Rect.h > Data.WindowRect.y + Data.WindowRect.h) {
+    else if (Position.y + Rect.h + 8 > Data.WindowRect.y + Data.WindowRect.h) {
         Velocity.y = -fabs(Velocity.y);
-        Position.y = Data.WindowRect.y + Data.WindowRect.h - Rect.h;
+        Position.y = Data.WindowRect.y + Data.WindowRect.h - Rect.h - 8;
     }
 
     if (Data.Left.y + Data.Left.h > Position.y && Data.Left.y < Position.y + Rect.h){
         if (Position.x < Data.Left.x + Data.Left.w && !Dead){
             Velocity.x = fabs(Velocity.x);
-            Velocity *= 1.05;
-            Velocity.y += (Data.LeftPos.y*Data.RenderScale)/3;
+            Velocity *= 1.1;
+            Velocity.y -= pow((((Data.Left.y+Data.Left.h-(Position.y+(Rect.h/2)))/Data.Left.h)*2)-1, 5)*Velocity.Magnitude()/2;
             Position.x = Data.Left.x + Data.Left.w + (Data.Left.x + Data.Left.w - Position.x);
         }
     }
@@ -45,8 +47,8 @@ bool Ball::Update(UpdateData Data){
     if (Data.Right.y + Data.Right.h > Position.y && Data.Right.y < Position.y + Rect.h){
         if (Position.x > Data.WindowRect.w - (Data.WindowRect.w - Data.Right.x + Data.Right.w) && !Dead){
             Velocity.x = -fabs(Velocity.x);
-            Velocity *= 1.05;
-            Velocity.y += (Data.RightPos.y*Data.RenderScale)/3;
+            Velocity *= 1.1;
+            Velocity.y -= pow((((Data.Right.y+Data.Right.h-(Position.y+(Rect.h/2)))/Data.Right.h)*2)-1, 5)*Velocity.Magnitude()/2;
             Position.x = Data.Right.x - Rect.w - ((Position.x + Rect.w) - Data.Right.x);
         }
     }

@@ -7,7 +7,7 @@ layout(location = 3) in vec4 tint;
 
 layout(location = 0) out vec4 v_color;
 
-layout(set = 1, binding = 0, std140) uniform Camera { // Number of uniforms defined in SDL_CreateGPUShaderInfo
+layout(set = 1, binding = 0, std140) uniform camera { // Number of uniforms defined in SDL_CreateGPUShaderInfo
     vec4 viewport;
 };
 
