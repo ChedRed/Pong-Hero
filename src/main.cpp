@@ -6,6 +6,7 @@
 #endif
 #include "game.cpp"
 
+#ifdef __APPLE__
 
 bool Run = true;
 bool Pause = false;

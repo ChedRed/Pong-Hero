@@ -76,9 +76,9 @@ void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, Vector2 ViewportSize, fl
     CharBuffer = CoSS_UploadGPUBuffer(Device, &CharVertices, sizeof(CharVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
     InternalSceneVerticesBuffer = CoSS_UploadGPUBuffer(Device, InternalSceneVertices, sizeof(InternalSceneVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
 
-    Score.Init("0:0", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, SDL_Color(255, 255, 255, 255));
-    Menu.Init("PAUSED", Vector2(ViewportSize.x/2, ViewportSize.y/2), 24, SDL_Color(255, 255, 255, 0));
-    EvenText.Init("NONE", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, SDL_Color(255, 255, 255, 255));
+    Score.Init("0:0", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, {255, 255, 255, 255});
+    Menu.Init("PAUSED", Vector2(ViewportSize.x/2, ViewportSize.y/2), 24, {255, 255, 255, 0});
+    EvenText.Init("NONE", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, {255, 255, 255, 255});
 
     // Create paddle vertices and instance data
     PaddleVertices[0] = {0, 0, 1, 1, 1, 1};
