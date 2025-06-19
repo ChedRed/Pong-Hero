@@ -15,6 +15,7 @@
 //
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_gpu.h>
 #include <cstdlib>
 #include <any>
 
@@ -30,6 +31,7 @@ typedef struct{
     float color[4];
 } CoSS_Vertex;
 
+
 /** A struct with a 2D position.
 *
 * \param Position two floats defining the X and Y position.
@@ -37,6 +39,7 @@ typedef struct{
 typedef struct{
     float position[2];
 } CoSS_Point;
+
 
 /** A struct with an RGBA color.
 *
@@ -46,6 +49,7 @@ typedef struct{
     float color[4];
 } CoSS_Color;
 
+
 /** A struct with a 4D position.
 *
 * \param Position four floats defining the X and Y position, as well as width and height.
@@ -53,6 +57,22 @@ typedef struct{
 typedef struct{
     float position[4];
 } CoSS_Viewport;
+
+
+/** A struct designed to hold data.
+*
+* \param Data the data to transport.
+*
+* \param Size the size of the data.
+*
+* \param Offset the offset in memory that the data should be placed.
+*/
+typedef struct{
+    void * Data;
+    Uint32 Size;
+    Uint32 Offset;
+} CoSS_Packet;
+
 
 /** A struct with info for CoSS_UploadGPU.
 *
@@ -63,7 +83,26 @@ typedef struct{
 typedef struct{
     SDL_GPUBufferUsageFlags BufferUsage;
     bool Cycling;
-} CoSS_UploadGPUInfo;
+} CoSS_UploadGPUBufferInfo;
+
+
+typedef struct{
+    SDL_GPUBuffer * Buffer;
+    CoSS_Packet * Packets;
+} CoSS_UpdateGPUBufferInfo;
+
+
+/** A struct with info for CoSS_UploadGPU.
+*
+* \param TextureInfo the info used by CoSS_UploadGPU.
+*
+* \param Cycling wether or not to use cycling provided by SDL.
+*/
+typedef struct{
+    SDL_GPUTextureCreateInfo * TextureInfo;
+    bool Cycling;
+} CoSS_UploadGPUTextureInfo;
+
 
 /** A struct with info for CoSS_CreateShader.
 *
@@ -76,6 +115,7 @@ typedef struct{
     SDL_GPUShaderFormat ShaderFormat;
     SDL_GPUShaderStage ShaderStage;
 } CoSS_CreateShaderInfo;
+
 
 /** A struct with info for CoSS_CreatePipeline.
 *
@@ -94,23 +134,55 @@ typedef struct{
     SDL_GPUGraphicsPipelineTargetInfo PipelineTarget;
 } CoSS_CreatePipelineInfo;
 
+
 /* */
 inline struct {
-    CoSS_UploadGPUInfo VertexCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=true};
-    CoSS_UploadGPUInfo VertexNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=false};
-    CoSS_UploadGPUInfo UniformCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=true};
-    CoSS_UploadGPUInfo UniformNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=false};
+    CoSS_UploadGPUBufferInfo VertexCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=true};
+    CoSS_UploadGPUBufferInfo VertexNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=false};
+    CoSS_UploadGPUBufferInfo UniformCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=true};
+    CoSS_UploadGPUBufferInfo UniformNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=false};
 } CoSS_UploadGPUInfoGeneric;
 
+
 /** Uploads data to the GPU.
+*
+* \param Device the GPU device from SDL.
+*
+* \param Data the data to upload.
+*
+* \param Size the size of the data.
+*
+* \param Info the info used for CoSS_UploadGPU.
+*
+* \param Buffer the buffer to be modified.
+*/
+SDL_GPUBuffer * CoSS_UploadGPUBuffer(SDL_GPUDevice * Device, void * Data, Uint32 Size, CoSS_UploadGPUBufferInfo * BufferInfo, SDL_GPUBuffer * Buffer = nullptr);
+
+
+/** Updates data on the GPU.
 *
 * \param Data the data to upload.
 *
 * \param Device the GPU device from SDL.
 *
 * \param Info the info used for CoSS_UploadGPU.
+*
+* \param Buffer the buffer to be modified.
 */
-SDL_GPUBuffer * CoSS_UploadGPU(void * Data, Uint32 Size, SDL_GPUDevice * Device, CoSS_UploadGPUInfo * Info, SDL_GPUBuffer * Buffer = nullptr);
+bool CoSS_UpdateGPUBuffer(SDL_GPUDevice * Device, SDL_GPUBuffer * Buffer, CoSS_Packet * Packets);
+
+
+/** Uploads data to the GPU.
+*
+* \param Data the data to upload.
+*
+* \param Size the size of the data.
+*
+* \param Device the GPU device from SDL.
+*
+* \param TextureInfo the texture to be modified.
+*/
+SDL_GPUTexture * CoSS_UploadGPUTexture(void * Data, Uint32 Size, SDL_GPUDevice * Device, CoSS_UploadGPUTextureInfo * TextureInfo, SDL_GPUTexture * Texture = nullptr);
 
 
 /** Creates a shader for the GPU.

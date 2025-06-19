@@ -1,6 +1,5 @@
 #include "Vector2.h"
-#include <SDL3/SDL_events.h>
-#include <SDL3/SDL_video.h>
+#include <SDL3/SDL_gpu.h>
 #include <iostream>
 #ifdef _WIN32
 #include <windows.h>
@@ -20,6 +19,7 @@ SDL_GPUDevice * Device;
 SDL_GPUTexture * Swapchain;
 SDL_GPUTexture * LastFrame;
 SDL_GPUTextureCreateInfo LastFrameInfo;
+SDL_GPUTextureCreateInfo CharAtlasInfo;
 bool Swap = false;
 Uint32 SwapX;
 Uint32 SwapY;
@@ -29,7 +29,7 @@ Vector2 ViewportSize = Vector2(1000,600);
 SDL_FRect WindowRect = {((ViewportSize.x)/2)-272, (ViewportSize.y/2)-111, 544, 260};
 iVector2 TempWindowSize = iVector2(WindowRect.w, WindowRect.h);
 Vector2 TempViewportSize = ViewportSize;
-SDL_FRect ScreenRect = {0, 0, ViewportSize.x, ViewportSize.y};
+// SDL_FRect ScreenRect = {0, 0, ViewportSize.x, ViewportSize.y};
 const bool * Keystates = SDL_GetKeyboardState(NULL);
 
 
@@ -37,6 +37,7 @@ std::string Charsheet = "1111110001111111100011111101001111110001001111010111111
 std::string CharTable = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:|()";
 iVector2 CharDimensions = iVector2(3, 5);
 iVector2 CharTableDimensions = iVector2(24, 25);
+Uint32 CharData[600];
 
 
 int EventCounter = -4;
@@ -56,10 +57,11 @@ int main(int argc, char* argv[]){
     SDL_ClaimWindowForGPUDevice(Device, Window);
     SDL_SetWindowMinimumSize(Window, WindowRect.w * RenderScale, (WindowRect.h+46) * RenderScale);
     // SDL_SetRenderVSync(Render, -1);
+    // SDL_SetWindowSurfaceVSync(Window, 1);
     std::cout << "Successfully initialized SDL3 with " << SDL_GetGPUDeviceDriver(Device) << " backend" << std::endl;
 
 
-    Init(Device, WindowRect, ScreenRect);
+    Init(Device, WindowRect, ViewportSize, RenderScale);
 
 
     // Create render/sampler texture
@@ -78,20 +80,25 @@ int main(int argc, char* argv[]){
 
 
     // Create shaders from filepaths
-    CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=2, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
     CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
     SDL_GPUShader * VertDefaultShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/default.vert.spv").c_str(), Device, &VertDefaultShaderInfo);
     SDL_GPUShader * FragDefaultShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/default.frag.spv").c_str(), Device, &FragDefaultShaderInfo);
+
+    CoSS_CreateShaderInfo VertSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/scene.vert.spv").c_str(), Device, &VertSceneShaderInfo);
+    SDL_GPUShader * FragSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/scene.frag.spv").c_str(), Device, &FragSceneShaderInfo);
 
     CoSS_CreateShaderInfo VertTrailShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
     CoSS_CreateShaderInfo FragTrailShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
     SDL_GPUShader * VertTrailShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/trail.vert.spv").c_str(), Device, &VertTrailShaderInfo);
     SDL_GPUShader * FragTrailShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/trail.frag.spv").c_str(), Device, &FragTrailShaderInfo);
 
-    CoSS_CreateShaderInfo VertSceneShaderInfo = {.UniformCount=2, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
-    SDL_GPUShader * VertSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/scene.vert.spv").c_str(), Device, &VertSceneShaderInfo);
-    SDL_GPUShader * FragSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/scene.frag.spv").c_str(), Device, &FragSceneShaderInfo);
+    CoSS_CreateShaderInfo VertUIShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragUIShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertUIShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/ui.vert.spv").c_str(), Device, &VertUIShaderInfo);
+    SDL_GPUShader * FragUIShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/ui.frag.spv").c_str(), Device, &FragUIShaderInfo);
     std::cout << SDL_GetError() << "Successfully created shaders" << std::endl;
 
 
@@ -110,7 +117,6 @@ int main(int argc, char* argv[]){
     };
     SDL_GPUGraphicsPipelineTargetInfo PipelineTargetInfo = {.color_target_descriptions=ColorTargetDescription, .num_color_targets=1};
 
-
     SDL_GPUVertexAttribute DefaultAttributes[4];
     DefaultAttributes[0] = {.location=0, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Vertex, position)};
     DefaultAttributes[1] = {.location=1, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, .offset=offsetof(CoSS_Vertex, color)};
@@ -127,6 +133,10 @@ int main(int argc, char* argv[]){
     SceneAttributes[0] = {.location=0, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Point, position)};
     SceneAttributes[1] = {.location=1, .buffer_slot=1, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Point, position)};
 
+    SDL_GPUVertexAttribute UIAttributes[2];
+    UIAttributes[0] = {.location=0, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Point, position)};
+    UIAttributes[1] = {.location=1, .buffer_slot=1, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Point, position)};
+
 
     SDL_GPUVertexBufferDescription DefaultPipelineVerticesBufferDescription[3];
     DefaultPipelineVerticesBufferDescription[0] = {.slot=0, .pitch=sizeof(CoSS_Vertex), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
@@ -142,6 +152,10 @@ int main(int argc, char* argv[]){
     ScenePipelineVerticesBufferDescription[0] = {.slot=0, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
     ScenePipelineVerticesBufferDescription[1] = {.slot=1, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
 
+    SDL_GPUVertexBufferDescription UIPipelineVerticesBufferDescription[2];
+    UIPipelineVerticesBufferDescription[0] = {.slot=0, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
+    UIPipelineVerticesBufferDescription[1] = {.slot=1, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
+
 
 
     CoSS_CreatePipelineInfo DefaultPipelineInfo = {.VertexBufferDescription=DefaultPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(DefaultPipelineVerticesBufferDescription), .VertexAttributes=DefaultAttributes, .VertexAttributeSize=SDL_arraysize(DefaultAttributes), .VertexShader=VertDefaultShader, .FragmentShader=FragDefaultShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
@@ -153,6 +167,9 @@ int main(int argc, char* argv[]){
     CoSS_CreatePipelineInfo ScenePipelineInfo = {.VertexBufferDescription=ScenePipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(ScenePipelineVerticesBufferDescription), .VertexAttributes=SceneAttributes, .VertexAttributeSize=SDL_arraysize(SceneAttributes), .VertexShader=VertSceneShader, .FragmentShader=FragSceneShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * ScenePipeline = CoSS_CreatePipeline(Device, &ScenePipelineInfo);
 
+    CoSS_CreatePipelineInfo UIPipelineInfo = {.VertexBufferDescription=UIPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(UIPipelineVerticesBufferDescription), .VertexAttributes=UIAttributes, .VertexAttributeSize=SDL_arraysize(UIAttributes), .VertexShader=VertUIShader, .FragmentShader=FragUIShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
+    SDL_GPUGraphicsPipeline * UIPipeline = CoSS_CreatePipeline(Device, &UIPipelineInfo);
+
 
     SDL_ReleaseGPUShader(Device, VertDefaultShader);
     SDL_ReleaseGPUShader(Device, FragDefaultShader);
@@ -160,19 +177,49 @@ int main(int argc, char* argv[]){
     SDL_ReleaseGPUShader(Device, FragTrailShader);
     SDL_ReleaseGPUShader(Device, VertSceneShader);
     SDL_ReleaseGPUShader(Device, FragSceneShader);
+    SDL_ReleaseGPUShader(Device, VertUIShader);
+    SDL_ReleaseGPUShader(Device, FragUIShader);
     std::cout << SDL_GetError() <<  "Successfully created graphics pipeline" << std::endl;
 
+    // Create character atlas
+    CharAtlasInfo = {
+        .type = SDL_GPU_TEXTURETYPE_2D,
+        .format = SDL_GetGPUSwapchainTextureFormat(Device, Window),
+        .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET,
+        .width = (Uint32)CharTableDimensions.x,
+        .height = (Uint32)CharTableDimensions.y,
+        .layer_count_or_depth = 1,
+        .num_levels = 1,
+        .sample_count = SDL_GPU_SAMPLECOUNT_1,
+    };
+
+    for (int y = 0; y < CharTableDimensions.y; y++){
+        for (int x = 0; x < CharTableDimensions.x; x++){
+            int index = x+(y*CharTableDimensions.x);
+            if (Charsheet[index] == '1'){
+                CharData[index] = (255<<24)|(255<<16)|(255<<8)|255;
+            }
+            else{
+                CharData[index] = (0<<24)|(0<<16)|(0<<8)|0;
+            }
+        }
+    }
+
+
+    CoSS_UploadGPUTextureInfo CharInfo = {.TextureInfo=&CharAtlasInfo, .Cycling=true};
+    SDL_GPUTexture * CharAtlas = CoSS_UploadGPUTexture(&CharData, sizeof(CharData), Device, &CharInfo);
 
     // Create sampler
-    // SDL_GPUSamplerCreateInfo SamplerInfo = {
-    //     .min_filter = SDL_GPU_FILTER_NEAREST,
-    //     .mag_filter = SDL_GPU_FILTER_NEAREST,
-    //     .mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST,
-    //     .address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
-    //     .address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
-    //     .address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE
-    // };
-    // SDL_GPUSampler * Sampler = SDL_CreateGPUSampler(Device, &SamplerInfo);
+    SDL_GPUSamplerCreateInfo SamplerInfo = {
+        .min_filter = SDL_GPU_FILTER_NEAREST,
+        .mag_filter = SDL_GPU_FILTER_NEAREST,
+        .mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST,
+        .address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
+        .address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
+        .address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
+    };
+    SDL_GPUSampler * Sampler = SDL_CreateGPUSampler(Device, &SamplerInfo);
+    std::cout << "Successfully created sampler" << std::endl;
 
 
 
@@ -196,7 +243,7 @@ int main(int argc, char* argv[]){
                     LastFrame = SDL_CreateGPUTexture(Device, &LastFrameInfo);
                     ViewportSize = TempWindowSize;
                     ViewportSize.y = int(ViewportSize.y/2)*2;
-                    Resize(Device, TempViewportSize, ViewportSize, &ScreenRect, &WindowRect, &RenderScale);
+                    Resize(Device, TempViewportSize, ViewportSize, &WindowRect, &RenderScale);
                     TempViewportSize = ViewportSize;
                     break;
 
@@ -219,12 +266,18 @@ int main(int argc, char* argv[]){
             }
         }
 
+
+
         PauseTimer = fmax(0, fmin(1, PauseTimer + ((Pause*2-1) * DeltaTime * 2)));
         if (PauseTimer > 0){
             Dialation = 1-PauseTimer;
         }
 
-        Update(Device, DialTime, Keystates, WindowRect, ScreenRect);
+
+
+        Update(Device, DialTime, Keystates, WindowRect);
+
+
 
         // Setup for rendering
         SwapX = ViewportSize.x;
@@ -238,16 +291,18 @@ int main(int argc, char* argv[]){
         SDL_BindGPUGraphicsPipeline(RenderPass, ScenePipeline);
         RenderInternalScene(Command, RenderPass, LastFrame, RenderScale);
 
+
         SDL_BindGPUGraphicsPipeline(RenderPass, DefaultPipeline);
-        RenderObjects(Device, Command, RenderPass, ScreenRect, RenderScale);
+        RenderObjects(Device, Command, RenderPass, RenderScale);
 
-        // SDL_BindGPUGraphicsPipeline(RenderPass, TrailPipeline);
-        // RenderTrail(Command, RenderPass, LastFrame, Sampler);
 
+        SDL_BindGPUGraphicsPipeline(RenderPass, UIPipeline);
+        RenderUI(Command, RenderPass, Sampler, CharAtlas, RenderScale);
 
         // Push to screen
         SDL_EndGPURenderPass(RenderPass);
         SDL_SubmitGPUCommandBuffer(Command);
+
 
 
         // Copy current frame to previous frame texture

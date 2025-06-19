@@ -1,6 +1,8 @@
 #include "ball.h"
 #include "CoSS.h"
 #include "MoreMaths.h"
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_gpu.h>
 #include <iostream>
 
 
@@ -44,8 +46,11 @@ CoSS_Vertex BallVertices[4];
 CoSS_Point BallInstances[5] = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
 CoSS_Color BallColors[5] = {{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}};
 
+CoSS_Vertex CharVertices[4] = {{0, 0}, {24, 0}, {0, 25}, {24, 25}};
+SDL_GPUBuffer * CharBuffer;
 
-void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, SDL_FRect ScreenRect){
+
+void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, Vector2 ViewportSize, float RenderScale){
     PaddleHeight = 64;
     MaxBallSpeed = 1024;
     Left = {WindowRect.x+(8), WindowRect.y+(WindowRect.h/2)-(PaddleHeight/2)-(8), (float)8, PaddleHeight};
@@ -53,27 +58,27 @@ void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, SDL_FRect ScreenRect){
     LeftPos = Vector2(WindowRect.y+(WindowRect.h/2)-(PaddleHeight/2-(8)), 0);
     RightPos = Vector2(WindowRect.y+(WindowRect.h/2)-(PaddleHeight/2-(8)), 0);
 
-    Viewport[0] = ScreenRect.x;
-    Viewport[1] = ScreenRect.y;
-    Viewport[2] = ScreenRect.w;
-    Viewport[3] = ScreenRect.h;
+    Viewport[0] = ViewportSize.x;
+    Viewport[1] = ViewportSize.y;
+    Viewport[2] = RenderScale;
 
     Windowport[0] = WindowRect.x;
     Windowport[1] = WindowRect.y;
     Windowport[2] = WindowRect.w;
     Windowport[3] = WindowRect.h;
 
-    InternalSceneVertices[0] = {WindowRect.x / ScreenRect.w, WindowRect.y / ScreenRect.h};
-    InternalSceneVertices[1] = {(WindowRect.x + WindowRect.w) / ScreenRect.w, WindowRect.y / ScreenRect.h};
-    InternalSceneVertices[2] = {WindowRect.x / ScreenRect.w, (WindowRect.y + WindowRect.h) / ScreenRect.h};
-    InternalSceneVertices[3] = {(WindowRect.x + WindowRect.w) / ScreenRect.w, (WindowRect.y + WindowRect.h) / ScreenRect.h};
+    InternalSceneVertices[0] = {WindowRect.x / ViewportSize.x, WindowRect.y / ViewportSize.y};
+    InternalSceneVertices[1] = {(WindowRect.x + WindowRect.w) / ViewportSize.x, WindowRect.y / ViewportSize.y};
+    InternalSceneVertices[2] = {WindowRect.x / ViewportSize.x, (WindowRect.y + WindowRect.h) / ViewportSize.y};
+    InternalSceneVertices[3] = {(WindowRect.x + WindowRect.w) / ViewportSize.x, (WindowRect.y + WindowRect.h) / ViewportSize.y};
 
-    UVsBuffer = CoSS_UploadGPU(UVs, sizeof(UVs), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
-    InternalSceneVerticesBuffer = CoSS_UploadGPU(InternalSceneVertices, sizeof(InternalSceneVertices), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    UVsBuffer = CoSS_UploadGPUBuffer(Device, UVs, sizeof(UVs), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    CharBuffer = CoSS_UploadGPUBuffer(Device, &CharVertices, sizeof(CharVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    InternalSceneVerticesBuffer = CoSS_UploadGPUBuffer(Device, InternalSceneVertices, sizeof(InternalSceneVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
 
-    Score.Init("0:0", Vector2(ScreenRect.w/2, WindowRect.y-(23)), 15, SDL_Color(255, 255, 255, 255));
-    Menu.Init("PAUSED", Vector2(ScreenRect.w/2, ScreenRect.h/2), 24, SDL_Color(255, 255, 255, 0));
-    EvenText.Init("NONE", Vector2(ScreenRect.w/2, WindowRect.y-(23)), 15, SDL_Color(255, 255, 255, 255));
+    Score.Init("0:0", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, SDL_Color(255, 255, 255, 255));
+    Menu.Init("PAUSED", Vector2(ViewportSize.x/2, ViewportSize.y/2), 24, SDL_Color(255, 255, 255, 0));
+    EvenText.Init("NONE", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, SDL_Color(255, 255, 255, 255));
 
     // Create paddle vertices and instance data
     PaddleVertices[0] = {0, 0, 1, 1, 1, 1};
@@ -85,9 +90,9 @@ void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, SDL_FRect ScreenRect){
 
 
     // Upload paddle data to GPU
-    PaddleVerticesBuffer = CoSS_UploadGPU(PaddleVertices, sizeof(PaddleVertices), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
-    PaddleInstancesBuffer = CoSS_UploadGPU(PaddleInstances, sizeof(PaddleInstances), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
-    PaddleColorsBuffer = CoSS_UploadGPU(PaddleColors, sizeof(PaddleColors), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    PaddleVerticesBuffer = CoSS_UploadGPUBuffer(Device, PaddleVertices, sizeof(PaddleVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    PaddleInstancesBuffer = CoSS_UploadGPUBuffer(Device, PaddleInstances, sizeof(PaddleInstances), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    PaddleColorsBuffer = CoSS_UploadGPUBuffer(Device, PaddleColors, sizeof(PaddleColors), &CoSS_UploadGPUInfoGeneric.VertexCycling);
 
 
     // Create ball vertices
@@ -98,16 +103,15 @@ void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, SDL_FRect ScreenRect){
 
 
     // Upload ball vertex data to GPU
-    BallVerticesBuffer = CoSS_UploadGPU(BallVertices, sizeof(BallVertices), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
-    BallInstancesBuffer = CoSS_UploadGPU(BallInstances, sizeof(BallInstances), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
-    BallColorsBuffer = CoSS_UploadGPU(BallColors, sizeof(BallColors), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    BallVerticesBuffer = CoSS_UploadGPUBuffer(Device, BallVertices, sizeof(BallVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    BallInstancesBuffer = CoSS_UploadGPUBuffer(Device, BallInstances, sizeof(BallInstances), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    BallColorsBuffer = CoSS_UploadGPUBuffer(Device, BallColors, sizeof(BallColors), &CoSS_UploadGPUInfoGeneric.VertexCycling);
 }
 
 
-void Resize(SDL_GPUDevice * Device, Vector2 LastSize, Vector2 NewSize, SDL_FRect * ScreenRect, SDL_FRect * WindowRect, float * RenderScale){
-    (*ScreenRect) = {0, 0, NewSize.x, NewSize.y};
+void Resize(SDL_GPUDevice * Device, Vector2 LastSize, Vector2 NewSize, SDL_FRect * WindowRect, float * RenderScale){
     (*WindowRect).x = (NewSize.x/2)-((*WindowRect).w/2);
-    (*WindowRect).y = ((*ScreenRect).h/2)-((*WindowRect).h/2)+23;
+    (*WindowRect).y = (NewSize.y/2)-((*WindowRect).h/2)+23;
     Left.x = (*WindowRect).x+(8);
     Right.x = (*WindowRect).x+(*WindowRect).w-16;
     LeftPos.x -= (LastSize.y - NewSize.y)/2;
@@ -119,10 +123,12 @@ void Resize(SDL_GPUDevice * Device, Vector2 LastSize, Vector2 NewSize, SDL_FRect
     Menu.Position = Vector2(NewSize/2);
     EvenText.Position = Vector2(NewSize.x/2, (*WindowRect).y-23);
 
-    Viewport[0] = (*ScreenRect).x;
-    Viewport[1] = (*ScreenRect).y;
-    Viewport[2] = (*ScreenRect).w;
-    Viewport[3] = (*ScreenRect).h;
+    *RenderScale = ((NewSize.x/(*WindowRect).w<NewSize.y/((*WindowRect).h+46))?(NewSize.x/(*WindowRect).w):(NewSize.y/((*WindowRect).h+46)));
+
+    Viewport[0] = NewSize.x;
+    Viewport[1] = NewSize.y;
+    Viewport[2] = *RenderScale;
+
 
     Windowport[0] = (*WindowRect).x;
     Windowport[1] = (*WindowRect).y;
@@ -134,12 +140,11 @@ void Resize(SDL_GPUDevice * Device, Vector2 LastSize, Vector2 NewSize, SDL_FRect
     InternalSceneVertices[2] = {(*WindowRect).x, ((*WindowRect).y + (*WindowRect).h)};
     InternalSceneVertices[3] = {((*WindowRect).x + (*WindowRect).w), ((*WindowRect).y + (*WindowRect).h)};
 
-    *RenderScale = (((*ScreenRect).w/(*WindowRect).w<(*ScreenRect).h/((*WindowRect).h+46))?((*ScreenRect).w/(*WindowRect).w):((*ScreenRect).h/((*WindowRect).h+46)));
-    CoSS_UploadGPU(InternalSceneVertices, sizeof(InternalSceneVertices), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling, InternalSceneVerticesBuffer);
+    CoSS_UploadGPUBuffer(Device, InternalSceneVertices, sizeof(InternalSceneVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling, InternalSceneVerticesBuffer);
 }
 
 
-void Update(SDL_GPUDevice * Device, float DialTime, const bool * Keystates, SDL_FRect WindowRect, SDL_FRect ScreenRect){
+void Update(SDL_GPUDevice * Device, float DialTime, const bool * Keystates, SDL_FRect WindowRect){
 
 
     if (Keystates[SDL_SCANCODE_W]){
@@ -189,7 +194,7 @@ void Update(SDL_GPUDevice * Device, float DialTime, const bool * Keystates, SDL_
     Right.y = RightPos.x;
     PaddleInstances[0] = {Left.x, Left.y};
     PaddleInstances[1] = {Right.x, Right.y};
-    CoSS_UploadGPU(PaddleInstances, sizeof(PaddleInstances), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling, PaddleInstancesBuffer);
+    CoSS_UploadGPUBuffer(Device, PaddleInstances, sizeof(PaddleInstances), &CoSS_UploadGPUInfoGeneric.VertexCycling, PaddleInstancesBuffer);
 
 
     int Erased = 0;
@@ -212,7 +217,7 @@ void Update(SDL_GPUDevice * Device, float DialTime, const bool * Keystates, SDL_
     }
 
     if (Update) {
-        CoSS_UploadGPU(BallColors, sizeof(BallColors), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling, BallColorsBuffer);
+        CoSS_UploadGPUBuffer(Device, BallColors, sizeof(BallColors), &CoSS_UploadGPUInfoGeneric.VertexCycling, BallColorsBuffer);
     }
 
     if (Balls.size() == 0){
@@ -220,33 +225,32 @@ void Update(SDL_GPUDevice * Device, float DialTime, const bool * Keystates, SDL_
             Balls.pop_back();
         }
 
-        float FourScale = 4;
-        Vector2 NewPos = {HalfWindow.x, HalfWindow.y};
-        Vector2 NewVel = {(NewDirection*2-1)*32*FourScale, 32*FourScale};
-        SDL_FRect NewRect = {0, 0, 2*FourScale, 2*FourScale};
+        Vector2 NewPos = {HalfWindow.x-4, HalfWindow.y-4};
+        Vector2 NewVel = {float(NewDirection*2-1)*128, 128};
+        SDL_FRect NewRect = {0, 0, 8, 8};
         Balls.push_back(Ball(NewPos, NewVel, NewRect, MaxBallSpeed));
         NewDirection = !NewDirection;
     }
     for (int i = 0; i < Balls.size(); i++){
         BallInstances[i] = {Balls[i].Position.x, Balls[i].Position.y};
-        CoSS_UploadGPU(BallInstances, sizeof(BallInstances), Device, &CoSS_UploadGPUInfoGeneric.VertexCycling, BallInstancesBuffer);
+        CoSS_UploadGPUBuffer(Device, BallInstances, sizeof(BallInstances), &CoSS_UploadGPUInfoGeneric.VertexCycling, BallInstancesBuffer);
     }
 }
 
 void RenderInternalScene(SDL_GPUCommandBuffer * Command, SDL_GPURenderPass * RenderPass, SDL_GPUTexture * LastFrame, float RenderScale){
+    // Upload uniform data
     SDL_PushGPUVertexUniformData(Command, 0, &Viewport, sizeof(Viewport));
-    SDL_PushGPUVertexUniformData(Command, 1, &RenderScale, sizeof(RenderScale));
     SDL_PushGPUFragmentUniformData(Command, 0, &Windowport, sizeof(Windowport));
 
     SDL_GPUBufferBinding SceneBindings[2] = {{.buffer=InternalSceneVerticesBuffer, .offset=0}, {.buffer=UVsBuffer, .offset=0}};
     SDL_BindGPUVertexBuffers(RenderPass, 0, SceneBindings, SDL_arraysize(SceneBindings));
+
     SDL_DrawGPUPrimitives(RenderPass, 4, 1, 0, 0);
 }
 
-void RenderObjects(SDL_GPUDevice * Device, SDL_GPUCommandBuffer * Command, SDL_GPURenderPass * RenderPass, SDL_FRect ScreenRect, float RenderScale){
+void RenderObjects(SDL_GPUDevice * Device, SDL_GPUCommandBuffer * Command, SDL_GPURenderPass * RenderPass, float RenderScale){
     // Upload uniform data
     SDL_PushGPUVertexUniformData(Command, 0, &Viewport, sizeof(Viewport));
-    SDL_PushGPUVertexUniformData(Command, 1, &RenderScale, sizeof(RenderScale));
 
 
     // Bind paddle data
@@ -265,7 +269,16 @@ void RenderObjects(SDL_GPUDevice * Device, SDL_GPUCommandBuffer * Command, SDL_G
     SDL_DrawGPUPrimitives(RenderPass, 4, Balls.size(), 0, 0);
 }
 
-void RenderUI(SDL_GPURenderPass * RenderPass){
+void RenderUI(SDL_GPUCommandBuffer * Command, SDL_GPURenderPass * RenderPass, SDL_GPUSampler * Sampler, SDL_GPUTexture * CharAtlas, float RenderScale){
+    // Upload uniform data
+    SDL_PushGPUVertexUniformData(Command, 0, &Viewport, sizeof(Viewport));
+    SDL_GPUTextureSamplerBinding CharSampler = {.texture=CharAtlas, .sampler=Sampler};
+    SDL_BindGPUFragmentSamplers(RenderPass, 0, &CharSampler, 1);
+
+    SDL_GPUBufferBinding CharBindings[2] = {{.buffer=CharBuffer, .offset=0}, {.buffer=UVsBuffer, .offset=0}};
+    SDL_BindGPUVertexBuffers(RenderPass, 0, CharBindings, SDL_arraysize(CharBindings));
+    SDL_DrawGPUPrimitives(RenderPass, 4, 1, 0, 0);
+
     // // Draw text
     // Score.Render(Render);
     // EvenText.Color.a = EvenTimer*255;

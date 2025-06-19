@@ -16,11 +16,11 @@ bool Ball::Update(UpdateData Data){
 
     if (Position.y < Data.WindowRect.y + 8) {
         Velocity.y = fabs(Velocity.y);
-        Position.y += 2*(Data.WindowRect.y - Position.y + 8);
+        Position.y = (Data.WindowRect.y+8)+((Data.WindowRect.y+8)-Position.y);
     }
     else if (Position.y + Rect.h + 8 > Data.WindowRect.y + Data.WindowRect.h) {
         Velocity.y = -fabs(Velocity.y);
-        Position.y = Data.WindowRect.y + Data.WindowRect.h - Rect.h - 8;
+        Position.y = (Data.WindowRect.y + Data.WindowRect.h - 8)-((Position.y + Rect.h)-(Data.WindowRect.y + Data.WindowRect.h - 8))-Rect.h;
     }
 
     if (Data.Left.y + Data.Left.h > Position.y && Data.Left.y < Position.y + Rect.h){
