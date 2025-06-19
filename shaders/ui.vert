@@ -9,8 +9,8 @@ layout(set = 1, binding = 0, std140) uniform camera { // Number of uniforms defi
 };
 
 void main() {
-    vec2 n_pos = ((posin / viewport.xy) * 2.) - 1;
+    vec2 n_pos = ((posin / viewport.xy) * 2.);
 
-    gl_Position = vec4(n_pos * vec2(viewport.z, -viewport.z), 0.0f, 1.0f);
+    gl_Position = vec4(n_pos, 0.0f, 1.0f); // * vec2(viewport.z, -viewport.z)
     uvout = uvin;
 }

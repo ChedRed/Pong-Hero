@@ -175,16 +175,16 @@ int main(int argc, char* argv[]){
 
     CoSS_CreatePipelineInfo DefaultPipelineInfo = {.VertexBufferDescription=DefaultPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(DefaultPipelineVerticesBufferDescription), .VertexAttributes=DefaultAttributes, .VertexAttributeSize=SDL_arraysize(DefaultAttributes), .VertexShader=VertDefaultShader, .FragmentShader=FragDefaultShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * DefaultPipeline = CoSS_CreatePipeline(Device, &DefaultPipelineInfo);
-
+    std::cout << SDL_GetError() << std::endl;
     CoSS_CreatePipelineInfo TrailPipelineInfo = {.VertexBufferDescription=TrailPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(TrailPipelineVerticesBufferDescription), .VertexAttributes=TrailAttributes, .VertexAttributeSize=SDL_arraysize(TrailAttributes), .VertexShader=VertTrailShader, .FragmentShader=FragTrailShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * TrailPipeline = CoSS_CreatePipeline(Device, &TrailPipelineInfo);
-
+    std::cout << SDL_GetError() << std::endl;
     CoSS_CreatePipelineInfo ScenePipelineInfo = {.VertexBufferDescription=ScenePipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(ScenePipelineVerticesBufferDescription), .VertexAttributes=SceneAttributes, .VertexAttributeSize=SDL_arraysize(SceneAttributes), .VertexShader=VertSceneShader, .FragmentShader=FragSceneShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * ScenePipeline = CoSS_CreatePipeline(Device, &ScenePipelineInfo);
-
+    std::cout << SDL_GetError() << std::endl;
     CoSS_CreatePipelineInfo UIPipelineInfo = {.VertexBufferDescription=UIPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(UIPipelineVerticesBufferDescription), .VertexAttributes=UIAttributes, .VertexAttributeSize=SDL_arraysize(UIAttributes), .VertexShader=VertUIShader, .FragmentShader=FragUIShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * UIPipeline = CoSS_CreatePipeline(Device, &UIPipelineInfo);
-
+    std::cout << SDL_GetError() << std::endl;
 
     SDL_ReleaseGPUShader(Device, VertDefaultShader);
     SDL_ReleaseGPUShader(Device, FragDefaultShader);

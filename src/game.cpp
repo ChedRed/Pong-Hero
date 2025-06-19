@@ -73,7 +73,7 @@ void Init(SDL_GPUDevice * Device, SDL_FRect WindowRect, Vector2 ViewportSize, fl
     InternalSceneVertices[3] = {(WindowRect.x + WindowRect.w) / ViewportSize.x, (WindowRect.y + WindowRect.h) / ViewportSize.y};
 
     UVsBuffer = CoSS_UploadGPUBuffer(Device, UVs, sizeof(UVs), &CoSS_UploadGPUInfoGeneric.VertexCycling);
-    CharBuffer = CoSS_UploadGPUBuffer(Device, &CharVertices, sizeof(CharVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    CharBuffer = CoSS_UploadGPUBuffer(Device, CharVertices, sizeof(CharVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
     InternalSceneVerticesBuffer = CoSS_UploadGPUBuffer(Device, InternalSceneVertices, sizeof(InternalSceneVertices), &CoSS_UploadGPUInfoGeneric.VertexCycling);
 
     Score.Init("0:0", Vector2(ViewportSize.x/2, WindowRect.y-(23)), 15, {255, 255, 255, 255});
