@@ -28,13 +28,17 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     # Set macos executable rpath and result path
     set_target_properties(Pong PROPERTIES INSTALL_RPATH "@executable_path/../Resources" BUILD_WITH_INSTALL_RPATH TRUE)
     set_target_properties(Pong PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build)
+    target_include_directories(Pong PRIVATE /usr/local/include)
 
 
     # Link libraries and include directories
+    find_package(Vulkan REQUIRED)
     find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
     find_package(SDL3_ttf REQUIRED CONFIG COMPONENTS SDL3_ttf-shared)
+    target_link_libraries(Pong PRIVATE Vulkan::Vulkan)
     target_link_libraries(Pong PRIVATE SDL3::SDL3)
     target_link_libraries(Pong PRIVATE SDL3_ttf::SDL3_ttf)
+
 
     # Make directories for macos app
     file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/build/Pong.app/Contents/MacOS")
@@ -47,6 +51,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
 
 
     # Add resources to macos app
+    add_custom_command(TARGET Pong POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:Vulkan::Vulkan> $<TARGET_FILE_DIR:Pong>/../Resources)
     add_custom_command(TARGET Pong POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3-shared> $<TARGET_FILE_DIR:Pong>/../Resources)
     add_custom_command(TARGET Pong POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3_ttf::SDL3_ttf-shared> $<TARGET_FILE_DIR:Pong>/../Resources)
     add_custom_command(TARGET Pong POST_BUILD COMMAND ${CMAKE_COMMAND} -E rename $<TARGET_FILE_DIR:Pong>/../Resources/libSDL3_ttf.0.0.0.dylib $<TARGET_FILE_DIR:Pong>/../Resources/libSDL3_ttf.0.dylib)

@@ -1,4 +1,5 @@
 #include "CoSS.h"
+#include <iostream>
 
 
 SDL_GPUBuffer * CoSS_UploadGPUBuffer(SDL_GPUDevice * Device, void * Data, Uint32 Size, CoSS_UploadGPUBufferInfo * BufferInfo, SDL_GPUBuffer * Buffer){

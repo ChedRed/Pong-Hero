@@ -1,12 +1,26 @@
+#include "SDL3/SDL_gpu.h"
 #include "Vector2.h"
-#include <SDL3/SDL_gpu.h>
 #include <iostream>
 #ifdef _WIN32
 #include <windows.h>
 #endif
 #include "game.cpp"
 
-#ifdef __APPLE__
+std::string _BASEPATH = SDL_GetBasePath();
+
+// #ifdef __APPLE__
+// #define SHADERFORMAT SDL_GPU_SHADERFORMAT_MSL
+// #define SHADEREXTENSION ".msl"
+// #define BASEPATH _BASEPATH
+// #elif _WIN32
+// #define SHADERFORMAT SDL_GPU_SHADERFORMAT_DXIL
+// #define SHADEREXTENSION ".dxil"
+// #define BASEPATH _BASEPATH+"Resources"
+// #else
+#define SHADERFORMAT SDL_GPU_SHADERFORMAT_SPIRV
+#define SHADEREXTENSION ".spv"
+#define BASEPATH _BASEPATH+"Resources"
+// #endif
 
 bool Run = true;
 bool Pause = false;
@@ -54,7 +68,7 @@ float LasTime = SDL_GetPerformanceCounter();
 int main(int argc, char* argv[]){
     SDL_Init(SDL_INIT_VIDEO);
     Window = SDL_CreateWindow("Pong", ViewportSize.x, ViewportSize.y, SDL_WINDOW_RESIZABLE);
-    Device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, NULL);
+    Device = SDL_CreateGPUDevice(SHADERFORMAT, false, NULL);
     SDL_ClaimWindowForGPUDevice(Device, Window);
     SDL_SetWindowMinimumSize(Window, WindowRect.w * RenderScale, (WindowRect.h+46) * RenderScale);
     // SDL_SetRenderVSync(Render, -1);
@@ -81,25 +95,25 @@ int main(int argc, char* argv[]){
 
 
     // Create shaders from filepaths
-    CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
-    SDL_GPUShader * VertDefaultShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/default.vert.spv").c_str(), Device, &VertDefaultShaderInfo);
-    SDL_GPUShader * FragDefaultShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/default.frag.spv").c_str(), Device, &FragDefaultShaderInfo);
+    CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertDefaultShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/default.vert" + SHADEREXTENSION).c_str(), Device, &VertDefaultShaderInfo);
+    SDL_GPUShader * FragDefaultShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/default.frag" + SHADEREXTENSION).c_str(), Device, &FragDefaultShaderInfo);
 
-    CoSS_CreateShaderInfo VertSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
-    SDL_GPUShader * VertSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/scene.vert.spv").c_str(), Device, &VertSceneShaderInfo);
-    SDL_GPUShader * FragSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/scene.frag.spv").c_str(), Device, &FragSceneShaderInfo);
+    CoSS_CreateShaderInfo VertSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragSceneShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/scene.vert" + SHADEREXTENSION).c_str(), Device, &VertSceneShaderInfo);
+    SDL_GPUShader * FragSceneShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/scene.frag" + SHADEREXTENSION).c_str(), Device, &FragSceneShaderInfo);
 
-    CoSS_CreateShaderInfo VertTrailShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragTrailShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
-    SDL_GPUShader * VertTrailShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/trail.vert.spv").c_str(), Device, &VertTrailShaderInfo);
-    SDL_GPUShader * FragTrailShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/trail.frag.spv").c_str(), Device, &FragTrailShaderInfo);
+    CoSS_CreateShaderInfo VertTrailShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragTrailShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertTrailShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/trail.vert" + SHADEREXTENSION).c_str(), Device, &VertTrailShaderInfo);
+    SDL_GPUShader * FragTrailShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/trail.frag" + SHADEREXTENSION).c_str(), Device, &FragTrailShaderInfo);
 
-    CoSS_CreateShaderInfo VertUIShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragUIShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
-    SDL_GPUShader * VertUIShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/ui.vert.spv").c_str(), Device, &VertUIShaderInfo);
-    SDL_GPUShader * FragUIShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Resources/Content/Shaders/ui.frag.spv").c_str(), Device, &FragUIShaderInfo);
+    CoSS_CreateShaderInfo VertUIShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragUIShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertUIShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/ui.vert" + SHADEREXTENSION).c_str(), Device, &VertUIShaderInfo);
+    SDL_GPUShader * FragUIShader = CoSS_CreateShader((std::string(SDL_GetBasePath()) + "Content/Shaders/ui.frag" + SHADEREXTENSION).c_str(), Device, &FragUIShaderInfo);
     std::cout << SDL_GetError() << "Successfully created shaders" << std::endl;
 
 

@@ -9,7 +9,7 @@
     <key>CFBundleIdentifier</key>
     <string>com.chedred</string>
     <key>CFBundleName</key>
-    <string>Pong Hero</string>
+    <string>pong</string>
     <key>CFBundleDisplayName</key>
     <string>Pong Hero</string>
     <key>CFBundleVersion</key>
