@@ -19,8 +19,11 @@ std::string _BASEPATH = SDL_GetBasePath();
 // #else
 #define SHADERFORMAT SDL_GPU_SHADERFORMAT_SPIRV
 #define SHADEREXTENSION ".spv"
+#ifdef __APPLE__
+#define BASEPATH _BASEPATH
+#else
 #define BASEPATH _BASEPATH+"Resources/"
-// #endif
+#endif
 
 bool Run = true;
 bool Pause = false;
