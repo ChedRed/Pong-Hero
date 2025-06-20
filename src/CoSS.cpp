@@ -1,8 +1,4 @@
 #include "CoSS.h"
-#include <SDL3/SDL_error.h>
-#include <SDL3/SDL_gpu.h>
-#include <SDL3/SDL_stdinc.h>
-#include <iostream>
 
 
 SDL_GPUBuffer * CoSS_UploadGPUBuffer(SDL_GPUDevice * Device, void * Data, Uint32 Size, CoSS_UploadGPUBufferInfo * BufferInfo, SDL_GPUBuffer * Buffer){
