@@ -1,9 +1,6 @@
 #include "ball.h"
 #include "CoSS.h"
 #include "MoreMaths.h"
-#include <SDL3/SDL_error.h>
-#include <SDL3/SDL_gpu.h>
-#include <iostream>
 
 
 std::vector<Ball> Balls;
@@ -46,7 +43,7 @@ CoSS_Vertex BallVertices[4];
 CoSS_Point BallInstances[5] = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
 CoSS_Color BallColors[5] = {{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}};
 
-CoSS_Vertex CharVertices[4] = {{0, 0}, {24, 0}, {0, 25}, {24, 25}};
+CoSS_Point CharVertices[4] = {{0, 0}, {24, 0}, {0, 25}, {24, 25}};
 SDL_GPUBuffer * CharBuffer;
 
 
