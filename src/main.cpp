@@ -1,4 +1,3 @@
-#include "SDL3/SDL_gpu.h"
 #include "Vector2.h"
 #include <iostream>
 #ifdef _WIN32
@@ -114,7 +113,7 @@ int main(int argc, char* argv[]){
     SDL_GPUShader * FragTrailShader = CoSS_CreateShader((BASEPATH + "Content/Shaders/trail.frag" + SHADEREXTENSION).c_str(), Device, &FragTrailShaderInfo);
 
     CoSS_CreateShaderInfo VertUIShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
-    CoSS_CreateShaderInfo FragUIShaderInfo = {.UniformCount=1, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    CoSS_CreateShaderInfo FragUIShaderInfo = {.UniformCount=0, .ShaderFormat=SHADERFORMAT, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
     SDL_GPUShader * VertUIShader = CoSS_CreateShader((BASEPATH + "Content/Shaders/ui.vert" + SHADEREXTENSION).c_str(), Device, &VertUIShaderInfo);
     SDL_GPUShader * FragUIShader = CoSS_CreateShader((BASEPATH + "Content/Shaders/ui.frag" + SHADEREXTENSION).c_str(), Device, &FragUIShaderInfo);
     std::cout << SDL_GetError() << "Successfully created shaders" << std::endl;
@@ -174,20 +173,27 @@ int main(int argc, char* argv[]){
     UIPipelineVerticesBufferDescription[0] = {.slot=0, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
     UIPipelineVerticesBufferDescription[1] = {.slot=1, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
 
-
+    std::cout << "Pre-pipeline setup" << std::endl;
 
     CoSS_CreatePipelineInfo DefaultPipelineInfo = {.VertexBufferDescription=DefaultPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(DefaultPipelineVerticesBufferDescription), .VertexAttributes=DefaultAttributes, .VertexAttributeSize=SDL_arraysize(DefaultAttributes), .VertexShader=VertDefaultShader, .FragmentShader=FragDefaultShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * DefaultPipeline = CoSS_CreatePipeline(Device, &DefaultPipelineInfo);
 
+    std::cout << "Default pipeline loaded" << std::endl;
+
     CoSS_CreatePipelineInfo TrailPipelineInfo = {.VertexBufferDescription=TrailPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(TrailPipelineVerticesBufferDescription), .VertexAttributes=TrailAttributes, .VertexAttributeSize=SDL_arraysize(TrailAttributes), .VertexShader=VertTrailShader, .FragmentShader=FragTrailShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * TrailPipeline = CoSS_CreatePipeline(Device, &TrailPipelineInfo);
+
+    std::cout << "Trail pipeline loaded" << std::endl;
 
     CoSS_CreatePipelineInfo ScenePipelineInfo = {.VertexBufferDescription=ScenePipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(ScenePipelineVerticesBufferDescription), .VertexAttributes=SceneAttributes, .VertexAttributeSize=SDL_arraysize(SceneAttributes), .VertexShader=VertSceneShader, .FragmentShader=FragSceneShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * ScenePipeline = CoSS_CreatePipeline(Device, &ScenePipelineInfo);
 
+    std::cout << "Scene pipeline loaded" << std::endl;
+
     CoSS_CreatePipelineInfo UIPipelineInfo = {.VertexBufferDescription=UIPipelineVerticesBufferDescription, .VertexBufferSize=SDL_arraysize(UIPipelineVerticesBufferDescription), .VertexAttributes=UIAttributes, .VertexAttributeSize=SDL_arraysize(UIAttributes), .VertexShader=VertUIShader, .FragmentShader=FragUIShader, .PrimitiveType=SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, .PipelineTarget=PipelineTargetInfo};
     SDL_GPUGraphicsPipeline * UIPipeline = CoSS_CreatePipeline(Device, &UIPipelineInfo);
 
+    std::cout << "UI pipeline loaded" << std::endl;
 
     SDL_ReleaseGPUShader(Device, VertDefaultShader);
     SDL_ReleaseGPUShader(Device, FragDefaultShader);
